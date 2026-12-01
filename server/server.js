@@ -11,6 +11,7 @@ import conversationRouter from "./routes/conversation.routes.js";
 import messageRouter from "./routes/message.routes.js";
 import agentRouter from "./routes/agent.routes.js";
 import connectDB from "./config/db.js";
+import documentRouter from "./routes/document.routes.js";
 
 // Optional DNS configuration for systems with DNS resolution issues
 if (process.env.DNS_SERVERS) {
@@ -33,6 +34,7 @@ app.use("/api/faqs", faqRouter);
 app.use("/api/conversations", conversationRouter);
 app.use("/api/messages", messageRouter);
 app.use("/api/agents", agentRouter);
+app.use("/api/documents", documentRouter);
 
 // Health check
 app.get("/api/health", (req, res) => {
