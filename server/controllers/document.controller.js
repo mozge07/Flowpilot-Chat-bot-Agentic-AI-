@@ -8,6 +8,7 @@ import Document from "../models/document.model.js";
 export const uploadDocumentController = async (req, res) => {
 
     let storagePath;
+    let uploadedFilePath;
     let supabaseUploadCompleted = false;
 
     try {
@@ -19,7 +20,7 @@ export const uploadDocumentController = async (req, res) => {
             });
         }
 
-        let uploadedFilePath = req.file.path;
+        uploadedFilePath = req.file.path;
 
         const fileBuffer = await fs.readFile(uploadedFilePath);
 
@@ -48,7 +49,7 @@ export const uploadDocumentController = async (req, res) => {
             storagePath: data.path, 
         });
 
-        res.status(200).json({
+        res.status(201).json({
             success: true,
             message: "Document uploaded successfully!",
             document: newDocument,
