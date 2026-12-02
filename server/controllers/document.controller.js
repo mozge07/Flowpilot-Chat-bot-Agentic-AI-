@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 
 import supabase from "../config/supabase.js";
 import Document from "../models/document.model.js";
+import { extractPdfText } from "../services/documentExtractor.service.js";
 
 export const uploadDocumentController = async (req, res) => {
 
@@ -23,6 +24,12 @@ export const uploadDocumentController = async (req, res) => {
         uploadedFilePath = req.file.path;
 
         const fileBuffer = await fs.readFile(uploadedFilePath);
+
+        let extractedText = "";
+
+        if (req.file.mimetype === "application/pdf") {
+            extractedText = await extractPdfText(fileBuffer);
+        }
 
         const fileExtension = path.extname(req.file.originalname);
 
