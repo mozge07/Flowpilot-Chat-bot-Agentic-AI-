@@ -19,7 +19,7 @@ const documentSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
-    filePath: {
+    storagePath: {
       type: String,
       required: true,
     },
