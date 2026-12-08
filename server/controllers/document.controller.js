@@ -21,55 +21,61 @@ export const uploadDocumentController = async (req, res) => {
             });
         }
 
-        uploadedFilePath = req.file.path;
+        const uploadedDocuments = [];
 
-        const fileBuffer = await fs.readFile(uploadedFilePath);
+        for (const file of req.files) {
 
-        let extractedText = "";
+            const fileBuffer = await fs.readFile(file.path);
 
-        if (req.file.mimetype === "application/pdf") {
-            extractedText = await extractPdfText(fileBuffer);
-        } else if (
-            req.file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ) {
-            extractedText = await extractDocxText(fileBuffer);
-        } else if (req.file.mimetype === "text/plain") {
-            extractedText = await extractTxtText(fileBuffer);
-        } else {
-            throw new Error("Unsupported file type");
-        }
+            let extractedText = "";
 
-        const fileExtension = path.extname(req.file.originalname);
+            if (file.mimetype === "application/pdf") {
+                extractedText = await extractPdfText(fileBuffer);
+            } else if (
+                file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            ) {
+                extractedText = await extractDocxText(fileBuffer);
+            } else if (file.mimetype === "text/plain") {
+                extractedText = await extractTxtText(fileBuffer);
+            } else {
+                throw new Error("Unsupported file type");
+            }
 
-        storagePath = `${randomUUID()}${fileExtension}`;
+            const fileExtension = path.extname(file.originalname);
 
-        const { data, error } = await supabase.storage
-            .from(process.env.SUPABASE_BUCKET)
-            .upload(storagePath, fileBuffer, {
-                contentType: req.file.mimetype,
-                upsert: false,
-            });
+            storagePath = `${randomUUID()}${fileExtension}`;
+
+            const { data, error } = await supabase.storage
+                .from(process.env.SUPABASE_BUCKET)
+                .upload(storagePath, fileBuffer, {
+                    contentType: file.mimetype,
+                    upsert: false,
+                });
         
-        if (error) {
-            throw error;
+            if (error) {
+                throw error;
+            }
+
+            supabaseUploadCompleted = true;
+
+            const newDocument = await Document.create({
+                originalName: file.originalname,
+                storedName: storagePath,
+                mimeType: file.mimetype,
+                size: file.size,
+                storagePath: data.path, 
+                extractedText: extractedText,
+                status: "completed",
+            });
+
+            uploadedDocuments.push(newDocument);
+
         }
-
-        supabaseUploadCompleted = true;
-
-        const newDocument = await Document.create({
-            originalName: req.file.originalname,
-            storedName: storagePath,
-            mimeType: req.file.mimetype,
-            size: req.file.size,
-            storagePath: data.path, 
-            extractedText: extractedText,
-            status: "completed",
-        });
 
         res.status(201).json({
             success: true,
             message: "Document uploaded successfully!",
-            document: newDocument,
+            document: uploadedDocuments,
         });
 
     } catch (error) {
