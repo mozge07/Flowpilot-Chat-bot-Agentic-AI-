@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 
 import supabase from "../config/supabase.js";
 import Document from "../models/document.model.js";
-import { extractPdfText } from "../services/documentExtractor.service.js";
+import { extractPdfText, extractDocxText, extractTxtText } from "../services/documentExtractor.service.js";
 
 export const uploadDocumentController = async (req, res) => {
 
@@ -14,7 +14,7 @@ export const uploadDocumentController = async (req, res) => {
 
     try {
         // check weather multer received the file or not
-        if (!req.file) {
+        if (!req.files || req.files.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a file to upload",
@@ -29,6 +29,14 @@ export const uploadDocumentController = async (req, res) => {
 
         if (req.file.mimetype === "application/pdf") {
             extractedText = await extractPdfText(fileBuffer);
+        } else if (
+            req.file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ) {
+            extractedText = await extractDocxText(fileBuffer);
+        } else if (req.file.mimetype === "text/plain") {
+            extractedText = await extractTxtText(fileBuffer);
+        } else {
+            throw new Error("Unsupported file type");
         }
 
         const fileExtension = path.extname(req.file.originalname);
@@ -54,6 +62,8 @@ export const uploadDocumentController = async (req, res) => {
             mimeType: req.file.mimetype,
             size: req.file.size,
             storagePath: data.path, 
+            extractedText: extractedText,
+            status: "completed",
         });
 
         res.status(201).json({

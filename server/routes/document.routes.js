@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post(
   "/upload",
-  upload.single("document"),
+  upload.array("document", 5),
   uploadDocumentController
 );
 
