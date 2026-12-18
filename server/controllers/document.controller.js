@@ -23,6 +23,7 @@ export const uploadDocumentController = async (req, res) => {
 
         for (const file of req.files) {
 
+            const fileExtension = path.extname(file.originalname);
             const storagePath = `${randomUUID()}${fileExtension}`;
 
             const fileBuffer = await fs.readFile(file.path);
@@ -40,10 +41,6 @@ export const uploadDocumentController = async (req, res) => {
             } else {
                 throw new Error("Unsupported file type");
             }
-
-            const fileExtension = path.extname(file.originalname);
-
-            storagePath = `${randomUUID()}${fileExtension}`;
 
             const { data, error } = await supabase.storage
                 .from(process.env.SUPABASE_BUCKET)
