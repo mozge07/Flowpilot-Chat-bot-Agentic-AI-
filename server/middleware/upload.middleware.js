@@ -46,4 +46,24 @@ const upload = multer({
   },
 });
 
+export const handleUploadErrors = (err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        return res.status(400).json({
+            success: false,
+            message: err.code === "LIMIT_UNEXPECTED_FILE"
+                ? "Maximum 5 documents allowed per upload."
+                : err.message,
+        });
+    }
+
+    if (err) {
+        return res.status(400).json({
+            success: false,
+            message: err.message,
+        });
+    }
+
+    next();
+};
+
 export default upload;

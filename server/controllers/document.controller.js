@@ -69,7 +69,7 @@ export const uploadDocumentController = async (req, res) => {
 
         }
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Document uploaded successfully!",
             documents: uploadedDocuments,
@@ -103,7 +103,7 @@ export const uploadDocumentController = async (req, res) => {
             }
         }
         
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to upload document",
         });
