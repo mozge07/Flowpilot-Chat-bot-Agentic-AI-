@@ -23,6 +23,8 @@ export const uploadDocumentController = async (req, res) => {
 
         for (const file of req.files) {
 
+            const storagePath = `${randomUUID()}${fileExtension}`;
+
             const fileBuffer = await fs.readFile(file.path);
 
             let extractedText = "";
@@ -56,8 +58,6 @@ export const uploadDocumentController = async (req, res) => {
 
             uploadedStoragePaths.push(data.path);
 
-            supabaseUploadCompleted = true;
-
             const newDocument = await Document.create({
                 originalName: file.originalname,
                 storedName: storagePath,
@@ -75,7 +75,7 @@ export const uploadDocumentController = async (req, res) => {
         res.status(201).json({
             success: true,
             message: "Document uploaded successfully!",
-            document: uploadedDocuments,
+            documents: uploadedDocuments,
         });
 
     } catch (error) {
