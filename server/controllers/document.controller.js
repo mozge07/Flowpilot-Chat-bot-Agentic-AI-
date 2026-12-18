@@ -8,9 +8,9 @@ import { extractPdfText, extractDocxText, extractTxtText } from "../services/doc
 
 export const uploadDocumentController = async (req, res) => {
 
-    let storagePath;
-    let uploadedFilePath;
-    let supabaseUploadCompleted = false;
+    const uploadedStoragePaths = [];
+
+    const uploadedDocuments = [];
 
     try {
         // check weather multer received the file or not
@@ -20,8 +20,6 @@ export const uploadDocumentController = async (req, res) => {
                 message: "Please provide a file to upload",
             });
         }
-
-        const uploadedDocuments = [];
 
         for (const file of req.files) {
 
@@ -56,6 +54,8 @@ export const uploadDocumentController = async (req, res) => {
                 throw error;
             }
 
+            uploadedStoragePaths.push(data.path);
+
             supabaseUploadCompleted = true;
 
             const newDocument = await Document.create({
@@ -81,15 +81,26 @@ export const uploadDocumentController = async (req, res) => {
     } catch (error) {
         console.error("Error uploading document:", error);
 
-        if (supabaseUploadCompleted && storagePath) {
+        if (uploadedDocuments.length > 0) {
+            try {
+                await Document.deleteMany({
+                    _id: { $in: uploadedDocuments.map(doc => doc._id) },
+                });
+            } catch (dbCleanupError) {
+                console.error("Database cleanup error:", dbCleanupError.message);
+            }
+        }
+
+        if (uploadedStoragePaths.length > 0) {
             try {
                 const { error: cleanupError } = await supabase.storage
-                    .from(process.env.SUPABASE_BUCKET)
-                    .remove([storagePath]);
-                
+                .from(process.env.SUPABASE_BUCKET)
+                .remove(uploadedStoragePaths);
+
                 if (cleanupError) {
                     console.error("Supabase cleanup error:", cleanupError.message);
                 }
+
             } catch (cleanupError) {
                 console.error("Supabase cleanup error:", cleanupError.message);
             }
@@ -101,8 +112,12 @@ export const uploadDocumentController = async (req, res) => {
         });
 
     } finally {
-        if (uploadedFilePath) {
-            await fs.unlink(uploadedFilePath).catch(() => {});
+        if (req.files) {
+            await Promise.all(
+                req.files.map((file) =>
+                fs.unlink(file.path ).catch(() => {})
+            )
+            );
         }
     }
 };
