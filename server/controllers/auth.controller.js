@@ -6,6 +6,7 @@ import Company from '../models/company.model.js';
 
 
 export const registerController = async (req, res) => {
+    let newCompany;
   try {
     const { name, email, password, companyName } = req.body || {};
 
@@ -59,7 +60,7 @@ export const registerController = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newCompany = await Company.create({
+    newCompany = await Company.create({
         name: companyName,
     });
 
@@ -99,6 +100,13 @@ export const registerController = async (req, res) => {
     }); 
 
   } catch (error) {
+    if (newCompany) {
+        try {
+            await Company.findByIdAndDelete(newCompany._id);
+        } catch (cleanupError) {
+            console.error("Error deleting company after registration failure:", cleanupError);
+        }
+    }
     console.error("Registration error:", error);
 
     return res.status(500).json({

@@ -20,13 +20,14 @@ export const authMiddleware = async (req, res, next) => {
     const user = await User.findById(decoded.userId).select("-password");
 
     if (!user) {
-        req.user = user;
-        next();
         return res.status(401).json({
             success: false,
             message: "User no longer exists",
         });
     }
+
+    req.user = user;
+    next();
 
   } catch (error) {
     if (
