@@ -7,16 +7,47 @@ import Company from '../models/company.model.js';
 
 export const registerController = async (req, res) => {
   try {
-    const { name, email, password, companyName } = req.body;
+    const { name, email, password, companyName } = req.body || {};
 
-    if (!name || !email || !password || !companyName) {
-      return res.status(400).json({
-        success: false,
-        message: "All fields are required",
-      });
+        if (!name || !email || !password || !companyName) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required",
+            });
+        }
+
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || typeof companyName !== 'string') {
+        return res.status(400).json({
+            success: false,
+            message: "All fields must be valid strings",
+        });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email format",
+      });
+    }
+
+    if (password.length < 8 || password.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be between 8 and 100 characters long",
+      });
+    }
+
+    if (name.trim().length > 100 || companyName.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and company name cannot exceed 100 characters",
+      });
+    }
+
     const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser) {
@@ -36,7 +67,7 @@ export const registerController = async (req, res) => {
       name,
       email: normalizedEmail,
       password: hashedPassword,
-      company: newCompany._id,
+      companyId: newCompany._id,
       role: 'owner',
     });
 
@@ -79,7 +110,14 @@ export const registerController = async (req, res) => {
 
 export const loginController = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({
+            success: false,
+            message: "Email and password must be valid strings",
+        });
+    }
 
     if (!email || !password) {
       return res.status(400).json({
@@ -89,6 +127,22 @@ export const loginController = async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid email format",
+        });
+    }
+
+    if (password.length < 8 || password.length > 100) {
+        return res.status(400).json({
+            success: false,
+            message: "Password must be between 8 and 100 characters long",
+        });
+    }
 
     const user = await User.findOne({ email: normalizedEmail }).select("+password");
 
