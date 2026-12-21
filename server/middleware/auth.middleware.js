@@ -20,6 +20,8 @@ export const authMiddleware = async (req, res, next) => {
     const user = await User.findById(decoded.userId).select("-password");
 
     if (!user) {
+        req.user = user;
+        next();
         return res.status(401).json({
             success: false,
             message: "User no longer exists",
@@ -27,11 +29,21 @@ export const authMiddleware = async (req, res, next) => {
     }
 
   } catch (error) {
+    if (
+        error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError"
+    ) {
+        return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+        });
+    }
+
     console.error("Authentication error:", error);
 
     return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
-  }
+        success: false,
+        message: "Internal server error",
+      });
+    }
 };
