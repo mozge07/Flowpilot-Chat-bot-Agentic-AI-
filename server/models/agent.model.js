@@ -68,6 +68,13 @@ const agentSchema = new mongoose.Schema(
         enum: ["bottom-right", "bottom-left"],
         default: "bottom-right",
         },
+        
+        companyId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Company",
+            required: true,
+            index: true
+        },
     },
      { timestamps: true}
 );

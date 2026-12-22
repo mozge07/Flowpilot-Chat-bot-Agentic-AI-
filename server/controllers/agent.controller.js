@@ -139,7 +139,8 @@ export const createAgentController = async (req, res) => {
             avatar,
             primaryColor,
             welcomeMessage,
-            widgetPosition
+            widgetPosition,
+            companyId: req.user.companyId
         });
 
         return res.status(201).json({
@@ -162,7 +163,9 @@ export const createAgentController = async (req, res) => {
 
 export const getAllAgentController = async (req, res) => {
     try {
-        const agents = await Agent.find();
+        const agents = await Agent.find({
+            companyId: req.user.companyId   
+        });
 
         return res.status(200).json({
             success: true,
@@ -194,7 +197,10 @@ export const getAgentByIdController = async (req, res) => {
             });
         }
 
-        const agent = await Agent.findById(agentId);
+        const agent = await Agent.findOne({
+            _id: agentId,
+            companyId: req.user.companyId
+        });
 
         if (!agent) {
             return res.status(404).json({
@@ -397,7 +403,10 @@ export const updateAgentController = async (req, res) => {
             });
         }
 
-        const existingAgent = await Agent.findById(agentId);
+        const existingAgent = await Agent.findOne({
+            _id: agentId,
+            companyId: req.user.companyId
+        });
 
         if (!existingAgent) {
             return res.status(404).json({
@@ -407,8 +416,11 @@ export const updateAgentController = async (req, res) => {
         }
 
         const updatedAgent = await Agent.findByIdAndUpdate(
-            agentId,
-            {$set: updateData}  ,
+            {
+                _id: agentId,
+                companyId: req.user.companyId
+            },
+            { $set: updateData },
             {
                 returnDocument: "after",
                 runValidators: true
@@ -445,7 +457,10 @@ export const deleteAgentController = async (req, res) => {
             });
         }
 
-        const existingAgent = await Agent.findById(agentId);
+        const existingAgent = await Agent.findOne({
+            _id: agentId,
+            companyId: req.user.companyId
+        });
 
         if (!existingAgent) {
             return res.status(404).json({
@@ -454,7 +469,10 @@ export const deleteAgentController = async (req, res) => {
             });
         }
 
-        await Agent.findByIdAndDelete(agentId);
+        await Agent.findByIdAndDelete({
+            _id: agentId,
+            companyId: req.user.companyId
+        });
 
         return res.status(200).json({
             success: true,

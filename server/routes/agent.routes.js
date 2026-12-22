@@ -1,4 +1,5 @@
 import express from "express";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 import { 
     createAgentController, 
     getAllAgentController,
@@ -9,10 +10,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", createAgentController);
-router.get("/", getAllAgentController);
-router.get("/:agentId", getAgentByIdController);
-router.put("/:agentId", updateAgentController);
-router.delete("/:agentId", deleteAgentController);
+router.post("/", authMiddleware, createAgentController);
+router.get("/", authMiddleware, getAllAgentController);
+router.get("/:agentId", authMiddleware, getAgentByIdController);
+router.put("/:agentId", authMiddleware, updateAgentController);
+router.delete("/:agentId", authMiddleware, deleteAgentController);
 
 export default router;
