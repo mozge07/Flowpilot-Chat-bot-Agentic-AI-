@@ -1,10 +1,36 @@
-
+import mongoose from "mongoose";
+import Agent from "../models/agent.model.js";
 import Conversation from "../models/conversation.model.js";
 
 // Create a new conversation
 export const createConversationController = async (req, res) => {
   try {
-    const conversation = await Conversation.create({});
+
+    const { agentId } = req.body;
+
+    if (!agentId || !mongoose.Types.ObjectId.isValid(agentId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid agentId is required",
+      });
+    }
+
+    const agent = await Agent.findById({
+      _id: agentId,
+      companyId: req.user.companyId,
+    });
+
+    if (!agent) {
+      return res.status(404).json({
+        success: false,
+        message: "Agent not found",
+      });
+    }
+
+    const conversation = await Conversation.create({
+      companyId: req.user.companyId,
+      agentId: agent._id,
+    });
 
     res.status(201).json({
       success: true,
@@ -24,7 +50,9 @@ export const createConversationController = async (req, res) => {
 // Get all conversations
 export const getAllConversationsController = async (req, res) => {
   try {
-    const conversations = await Conversation.find()
+    const conversations = await Conversation.find({
+      companyId: req.user.companyId,
+    })
       .sort({ updatedAt: -1 })
       .lean();
 

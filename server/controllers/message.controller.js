@@ -15,6 +15,13 @@ export const createMessageController = async (req, res) => {
       });
     }
 
+    if (role !== "user") {
+      return res.status(400).json({
+        success: false,
+        message: "Only user messages are allowed",
+      });
+    }
+
     if (!mongoose.isValidObjectId(conversationId)) {
       return res.status(400).json({
         success: false,
@@ -67,7 +74,10 @@ export const getConversationMessagesController = async (req, res) => {
       });
     }
 
-    const conversation = await Conversation.findById(conversationId);
+    const conversation = await Conversation.findOne({
+      _id: conversationId,
+      companyId: req.user.companyId,
+    });
 
     if (!conversation) {
       return res.status(404).json({

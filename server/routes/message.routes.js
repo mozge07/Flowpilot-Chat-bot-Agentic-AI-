@@ -1,4 +1,5 @@
 import express from "express";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 import {
   createMessageController,
@@ -7,7 +8,7 @@ import {
 
 const router = express.Router();
 
-router.post("/", createMessageController);
-router.get("/:conversationId", getConversationMessagesController);
+router.post("/", authMiddleware, createMessageController);
+router.get("/:conversationId", authMiddleware, getConversationMessagesController);
 
 export default router;
