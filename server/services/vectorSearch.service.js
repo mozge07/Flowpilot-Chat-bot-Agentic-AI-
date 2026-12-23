@@ -1,6 +1,6 @@
 import FAQ from "../models/faq.model.js";
 
-export async function searchSimilarFaqs(queryEmbedding) {
+export async function searchSimilarFaqs(queryEmbedding, companyId) {
   const results = await FAQ.aggregate([
     {
       $vectorSearch: {

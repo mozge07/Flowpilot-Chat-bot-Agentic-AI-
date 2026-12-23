@@ -22,7 +22,10 @@ export const chatController = async (req, res) => {
       });
     }
 
-    const conversation = await Conversation.findById(conversationId);
+    const conversation = await Conversation.findOne({
+      _id: conversationId,
+      companyId: req.user.companyId,
+    });
 
     if (!conversation) {
       return res.status(404).json({
@@ -31,7 +34,7 @@ export const chatController = async (req, res) => {
       });
     }
 
-    const previousMessages = await Message.find({ conversationId })
+    const previousMessages = await Message.find({ conversationId, })
       .sort({ createdAt: 1 })
       .lean();
 
