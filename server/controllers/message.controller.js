@@ -29,7 +29,10 @@ export const createMessageController = async (req, res) => {
       });
     }
 
-    const conversation = await Conversation.findById(conversationId);
+    const conversation = await Conversation.findOne({
+      _id: conversationId,
+      companyId: req.user.companyId,
+    });
 
     if (!conversation) {
       return res.status(404).json({

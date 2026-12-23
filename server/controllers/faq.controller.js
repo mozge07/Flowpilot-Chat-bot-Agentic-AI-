@@ -75,7 +75,7 @@ export const getFaqByIdController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findById({
+    const faq = await FAQ.findOne({
       _id: faqId,
       companyId: req.user.companyId,
     });
@@ -121,7 +121,7 @@ export const updateFaqController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findById({
+    const faq = await FAQ.findOne({
       _id: faqId,
       companyId: req.user.companyId,
     });
@@ -173,7 +173,7 @@ export const deleteFaqController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findByIdAndDelete({
+    const faq = await FAQ.findOneAndDelete({
       _id: faqId,
       companyId: req.user.companyId,
     });
