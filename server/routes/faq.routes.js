@@ -1,4 +1,5 @@
 import express from "express";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 import {
   createFaqController,
@@ -10,10 +11,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", createFaqController);
-router.get("/", getAllFaqsController);
-router.get("/:faqId", getFaqByIdController);
-router.put("/:faqId", updateFaqController);
-router.delete("/:faqId", deleteFaqController);
+router.post("/", authMiddleware, createFaqController);
+router.get("/", authMiddleware, getAllFaqsController);
+router.get("/:faqId", authMiddleware, getFaqByIdController);
+router.put("/:faqId", authMiddleware, updateFaqController);
+router.delete("/:faqId", authMiddleware, deleteFaqController);
 
 export default router;

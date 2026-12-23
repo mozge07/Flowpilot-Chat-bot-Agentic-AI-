@@ -25,6 +25,7 @@ export const createFaqController = async (req, res) => {
       answer,
       category,
       embedding,
+      companyId: req.user.companyId,
     });
 
     return res.status(201).json({
@@ -45,7 +46,7 @@ export const createFaqController = async (req, res) => {
 // Get all FAQs
 export const getAllFaqsController = async (req, res) => {
   try {
-    const faqs = await FAQ.find().sort({ createdAt: -1 });
+    const faqs = await FAQ.find({ companyId: req.user.companyId }).sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
@@ -74,7 +75,10 @@ export const getFaqByIdController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findById(faqId);
+    const faq = await FAQ.findById({
+      _id: faqId,
+      companyId: req.user.companyId,
+    });
 
     if (!faq) {
       return res.status(404).json({
@@ -117,7 +121,10 @@ export const updateFaqController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findById(faqId);
+    const faq = await FAQ.findById({
+      _id: faqId,
+      companyId: req.user.companyId,
+    });
 
     if (!faq) {
       return res.status(404).json({
@@ -166,7 +173,10 @@ export const deleteFaqController = async (req, res) => {
       });
     }
 
-    const faq = await FAQ.findByIdAndDelete(faqId);
+    const faq = await FAQ.findByIdAndDelete({
+      _id: faqId,
+      companyId: req.user.companyId,
+    });
 
     if (!faq) {
       return res.status(404).json({

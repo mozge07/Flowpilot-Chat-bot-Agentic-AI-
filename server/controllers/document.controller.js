@@ -56,6 +56,7 @@ export const uploadDocumentController = async (req, res) => {
             uploadedStoragePaths.push(data.path);
 
             const newDocument = await Document.create({
+                companyId: req.user.companyId,
                 originalName: file.originalname,
                 storedName: storagePath,
                 mimeType: file.mimetype,

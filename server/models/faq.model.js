@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 
 const faqSchema = new mongoose.Schema(
   {
+    companyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
+      index: true,
+    },
     question: {
       type: String,
       required: true,

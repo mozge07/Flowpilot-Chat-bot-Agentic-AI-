@@ -1,4 +1,6 @@
 import Agent from "../models/agent.model.js";
+import FAQ from "../models/faq.model.js";
+import Document from "../models/document.model.js";
 import mongoose from "mongoose";
 
 // Create a New AI Agent
@@ -74,6 +76,30 @@ export const createAgentController = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid FAQ or document selection"
+            });
+        }
+
+        const faqsCount = await FAQ.countDocuments({
+            _id: { $in: selectedFaqs },
+            companyId: req.user.companyId
+        });
+
+        if (faqsCount !== selectedFaqs.length) {
+            return res.status(400).json({
+                success: false,
+                message: "One or more selected FAQs are invalid or do not belong to your company"
+            });
+        }
+
+        const documentsCount = await Document.countDocuments({
+            _id: { $in: selectedDocuments },
+            companyId: req.user.companyId
+        }); 
+
+        if (documentsCount !== selectedDocuments.length) {  
+            return res.status(400).json({
+                success: false,
+                message: "One or more selected documents are invalid or do not belong to your company"
             });
         }
 
@@ -388,6 +414,20 @@ export const updateAgentController = async (req, res) => {
             });
         }
 
+        if (updateData.selectedFaqs !== undefined) {
+            const faqsCount = await FAQ.countDocuments({
+                _id: { $in: updateData.selectedFaqs },
+                companyId: req.user.companyId
+            });
+
+            if (faqsCount !== updateData.selectedFaqs.length) {
+                return res.status(400).json({
+                    success: false,
+                    message: "One or more selected FAQs are invalid or do not belong to your company"
+                });
+            }
+        }
+
         if (
             updateData.selectedDocuments !== undefined && 
             (
@@ -401,6 +441,19 @@ export const updateAgentController = async (req, res) => {
                 success: false,
                 message: "Invalid document selection"
             });
+        }
+
+        if (updateData.selectedDocuments !== undefined) {
+            const documentsCount = await Document.countDocuments({
+                _id: { $in: updateData.selectedDocuments },
+                companyId: req.user.companyId
+            });
+            if (documentsCount !== updateData.selectedDocuments.length) {
+                return res.status(400).json({
+                    success: false,
+                    message: "One or more selected documents are invalid or do not belong to your company"
+                });
+            }
         }
 
         const existingAgent = await Agent.findOne({
