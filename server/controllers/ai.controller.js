@@ -55,9 +55,16 @@ export const chatController = async (req, res) => {
       },
     ];
 
-    const result = await supportAgent.invoke({
-      messages: agentMessages,
-    });
+    const result = await supportAgent.invoke(
+      {
+        messages: agentMessages,
+      },
+      {
+        context: {
+          companyId: req.user.companyId.toString(),
+        },
+      }
+    );
 
     const lastMessage = result.messages.at(-1);
 

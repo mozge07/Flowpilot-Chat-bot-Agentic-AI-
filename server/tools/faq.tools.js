@@ -5,8 +5,11 @@ import { generateEmbedding } from "../services/embedding.service.js";
 import { searchSimilarFaqs } from "../services/vectorSearch.service.js";
 
 export const searchFaq = tool(
-  async ({ query }) => {
+  async ({ query }, runtime) => {
     try {
+
+      const companyId = runtime.context.companyId;
+
       console.log("FAQ Search Query:", query);
 
       // Generate embedding for the customer's question
@@ -20,13 +23,13 @@ export const searchFaq = tool(
       // Search for similar FAQs using vector search
       const searchStart = Date.now();
 
-      const results = await searchSimilarFaqs(queryEmbedding);
+      const results = await searchSimilarFaqs(queryEmbedding, companyId);
 
       console.log("FAQ Search Completed in", Date.now() - searchStart, "ms");
 
       console.log("FAQ Results Found:", results.length);
 
-      if (results.length === 0) {
+      if (results.length === 0) { 
         return "No matching FAQ found. Tell the customer to contact support.";
       }
 

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import FAQ from "../models/faq.model.js";
 
 export async function searchSimilarFaqs(queryEmbedding, companyId) {
@@ -9,6 +10,7 @@ export async function searchSimilarFaqs(queryEmbedding, companyId) {
         queryVector: queryEmbedding,
         numCandidates: 100,
         limit: 3,
+        filter: { companyId: new mongoose.Types.ObjectId(companyId) },
       },
     },
     {

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { createAgent } from "langchain";
+import {z} from "zod";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { searchFaq } from "../tools/faq.tools.js";
 import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
@@ -30,9 +31,14 @@ const model = new ChatGoogleGenerativeAI({
   callbacks: [timingHandler],
 });
 
+const contextSchema = z.object({
+  companyId: z.string(),
+});
+
 export const supportAgent = createAgent({
   model,
   tools: [searchFaq],
+  contextSchema,
   systemPrompt: `
     You are FlowPilot, a customer support agent.
     Use the search_faq tool when the customer asks about account
