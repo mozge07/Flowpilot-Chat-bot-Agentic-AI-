@@ -68,10 +68,18 @@ export const chatController = async (req, res) => {
 
     const lastMessage = result.messages.at(-1);
 
+    const assistantReply =
+      typeof lastMessage.content === "string"
+        ? lastMessage.content
+        : lastMessage.content
+            .filter((block) => block.type === "text")
+            .map((block) => block.text)
+            .join("\n");
+
     await Message.create({
       conversationId,
       role: "assistant",
-      content: lastMessage.content,
+      content: assistantReply,
     });
 
     conversation.updatedAt = new Date();
@@ -79,7 +87,7 @@ export const chatController = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      reply: lastMessage.content,
+      reply: assistantReply,
     });
 
   } catch (error) {
