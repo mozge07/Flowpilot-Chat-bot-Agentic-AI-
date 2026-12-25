@@ -34,15 +34,14 @@ export const chatController = async (req, res) => {
       });
     }
 
-    const previousMessages = await Message.find({ conversationId, })
-      .sort({ createdAt: 1 })
+    const previousMessages = await Message.find({
+      conversationId: conversation._id,
+    })
+      .sort({ createdAt: -1 })
+      .limit(20)
       .lean();
 
-    await Message.create({
-      conversationId,
-      role: "user",
-      content: message,
-    });
+    previousMessages.reverse();
 
     const agentMessages = [
       ...previousMessages.map((msg) => ({
@@ -68,19 +67,34 @@ export const chatController = async (req, res) => {
 
     const lastMessage = result.messages.at(-1);
 
-    const assistantReply =
-      typeof lastMessage.content === "string"
+    const assistantReply = 
+    typeof lastMessage?.content === "string"
+      ? lastMessage.content
+      : Array.isArray(lastMessage?.content)
         ? lastMessage.content
-        : lastMessage.content
-            .filter((block) => block.type === "text")
-            .map((block) => block.text)
-            .join("\n");
+          .filter(
+            (block) => block.type === "text" && typeof block.text === "string"
+          )
+          .map((block) => block.text)
+          .join("\n")
+        : "";
+    
+    if (!assistantReply.trim()) {
+      throw new Error("AI returned an empty or invalid response.");
+    }
 
-    await Message.create({
-      conversationId,
-      role: "assistant",
-      content: assistantReply,
-    });
+    await Message.insertMany([
+      {
+        conversationId: conversation._id,
+        role: "user",
+        content: message,
+      },
+      {
+        conversationId: conversation._id,
+        role: "assistant",
+        content: assistantReply,
+      },
+    ]);
 
     conversation.updatedAt = new Date();
     await conversation.save();
