@@ -46,6 +46,7 @@ export const searchFaq = tool(
       );
 
       console.log("FAQ Results Found:", results.length);
+      console.log("FAQ Search Results:", JSON.stringify(results, null, 2));
 
       if (results.length === 0) {
         return "No matching FAQ found. Tell the customer to contact support.";
@@ -53,9 +54,9 @@ export const searchFaq = tool(
 
       return JSON.stringify(results);
     } catch (error) {
-      console.error("FAQ Search Error:", error.message);
+      console.error("FAQ Search Error:", error);
 
-      return "An error occurred while searching the FAQ database.";
+      return "FAQ_SEARCH_ERROR";
     }
   },
   {

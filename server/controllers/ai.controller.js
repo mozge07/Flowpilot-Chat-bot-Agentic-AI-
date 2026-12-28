@@ -65,6 +65,16 @@ export const chatController = async (req, res) => {
       }
     );
 
+    const faqSearchFailed = result.messages.some(
+  (msg) =>
+    msg.type === "tool" &&
+    msg.content === "FAQ_SEARCH_ERROR"
+);
+
+if (faqSearchFailed) {
+  throw new Error("FAQ search failed. Unable to process request.");
+}
+
     const lastMessage = result.messages.at(-1);
 
     const assistantReply = 
