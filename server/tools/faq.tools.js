@@ -46,7 +46,6 @@ export const searchFaq = tool(
       );
 
       console.log("FAQ Results Found:", results.length);
-      console.log("FAQ Search Results:", JSON.stringify(results, null, 2));
 
       if (results.length === 0) {
         return "No matching FAQ found. Tell the customer to contact support.";
