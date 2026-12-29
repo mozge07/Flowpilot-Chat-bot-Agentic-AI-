@@ -1,7 +1,26 @@
 
 import "./Sidebar.css";
+import { apiFetch } from "../utils/api.js";
 
-function Sidebar({  activePage, setActivePage}) {
+function Sidebar({ activePage, setActivePage, onLogout }) {
+
+  const handleLogout = async () => {
+    try {
+      const response = await apiFetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      onLogout();
+
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -14,23 +33,22 @@ function Sidebar({  activePage, setActivePage}) {
 
       <nav className="sidebar-nav">
         <button className={`nav-item ${activePage === "Overview" ? "active" : ""}`}
-        onClick={() => setActivePage("Overview")}
-        >Overview</button>
+          onClick={() => setActivePage("Overview")}>Overview</button>
+
         <button className={`nav-item ${activePage === "AI Agents" ? "active" : ""}`}
-        onClick={() => setActivePage("AI Agents")}
-        >AI Agents</button>
+          onClick={() => setActivePage("AI Agents")}>AI Agents</button>
+
         <button className={`nav-item ${activePage === "Conversations" ? "active" : ""}`}
-        onClick={() => setActivePage("Conversations")}
-        >Conversations</button>
+          onClick={() => setActivePage("Conversations")}>Conversations</button>
+
         <button className={`nav-item ${activePage === "Knowledge Base" ? "active" : ""}`}
-        onClick={() => setActivePage("Knowledge Base")}
-        >Knowledge Base</button>
+          onClick={() => setActivePage("Knowledge Base")}>Knowledge Base</button>
+
         <button className={`nav-item ${activePage === "Integrations" ? "active" : ""}`}
-        onClick={() => setActivePage("Integrations")}
-        >Integrations</button>
+          onClick={() => setActivePage("Integrations")}>Integrations</button>
+
         <button className={`nav-item ${activePage === "Settings" ? "active" : ""}`}
-        onClick={() => setActivePage("Settings")}
-        >Settings</button>
+          onClick={() => setActivePage("Settings")}>Settings</button>
       </nav>
 
       <div className="recent-section">
@@ -55,6 +73,10 @@ function Sidebar({  activePage, setActivePage}) {
           <strong>Monish</strong>
           <span>Company Workspace</span>
         </div>
+
+        <button className="logout-btn" onClick={handleLogout}>
+          Logout
+        </button>
       </div>
     </aside>
   );

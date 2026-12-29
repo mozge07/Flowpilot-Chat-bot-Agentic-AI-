@@ -1,23 +1,86 @@
-import {useState} from "react";
+import { useState, useEffect } from "react";
 import MainContent from "./components/MainContent.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import Login from "./components/Login.jsx";
+import Register from "./components/Register.jsx";
+import { apiFetch } from "./utils/api.js";
 import "./App.css";
 
 function App() {
+    const [activePage, setActivePage] = useState("Overview");
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [authMode, setAuthMode] = useState("login");
+    const [checkingAuth, setCheckingAuth] = useState(true);
 
-  const [activePage, setActivePage] = useState("Overview");
+    useEffect(() => {
+        const checkSession = async () => {
+            try {
+                const response = await apiFetch("/api/auth/me");
 
-  return (
-    <div className="app-container">
-      <Sidebar
-        activePage={activePage}
-        setActivePage={setActivePage}
-      />
-      <MainContent
-        activePage={activePage}
-      />
-    </div>
-  );
+                if (response.ok) {
+                    setIsAuthenticated(true);
+                }
+            } catch (error) {
+                console.error("Session check failed:", error);
+            } finally {
+                setCheckingAuth(false);
+            }
+        };
+
+        checkSession();
+    }, []);
+
+    if (checkingAuth) {
+        return <div>Checking authentication...</div>;
+    }
+
+    if (!isAuthenticated) {
+        const authSwitch = (
+            <p className="auth-switch">
+                {authMode === "login"
+                    ? "Don't have an account?"
+                    : "Already have an account?"}
+
+                <button
+                    type="button"
+                    onClick={() =>
+                        setAuthMode(
+                            authMode === "login" ? "register" : "login"
+                        )
+                    }
+                >
+                    {authMode === "login" ? "Register" : "Login"}
+                </button>
+            </p>
+        );
+
+        return authMode === "login" ? (
+            <Login
+                onLogin={() => setIsAuthenticated(true)}
+                authSwitch={authSwitch}
+            />
+        ) : (
+            <Register
+                onRegister={() => setIsAuthenticated(true)}
+                authSwitch={authSwitch}
+            />
+        );
+    }
+
+    return (
+        <div className="app-container">
+            <Sidebar
+                activePage={activePage}
+                setActivePage={setActivePage}
+                onLogout={() => {
+                    setIsAuthenticated(false);
+                    setAuthMode("login");
+                }}
+            />
+
+            <MainContent activePage={activePage} />
+        </div>
+    );
 }
 
 export default App;
