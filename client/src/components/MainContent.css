@@ -102,7 +102,7 @@
   color: var(--text-primary);
 }
 
-.agent-card {
+.dashboard-agent-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -114,24 +114,45 @@
   border-radius: 14px;
 }
 
-.agent-card h3 {
-  margin-bottom: 10px;
+.dashboard-agent-card h3 {
+  margin-bottom: 8px;
   font-size: 16px;
+  color: var(--text-primary);
 }
 
-.agent-card span {
-  color: #218B61;
+.dashboard-agent-type {
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
-.agent-card button {
-  padding: 10px 16px;
-  border: 1px solid #E5DDF5;
-  border-radius: 8px;
-  background: white;
-  color: var(--primary);
+.dashboard-agent-card p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.dashboard-agent-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
+  white-space: nowrap;
+}
+
+
+.dashboard-agent-status.active {
+  background: #E6F8EF;
+  color: #15803D;
+}
+
+.dashboard-agent-status.paused {
+  background: #FDECEC;
+  color: #DC2626;
+}
+
+.dashboard-agent-status.draft {
+  background: #FFF5DF;
+  color: #B7791F;
 }
 
 /* Old Welcome Screen - Keep for future reuse */
@@ -299,7 +320,7 @@
     grid-template-columns: 1fr;
   }
 
-  .agent-card {
+  .dashboard-agent-card {
     align-items: flex-start;
     flex-direction: column;
   }

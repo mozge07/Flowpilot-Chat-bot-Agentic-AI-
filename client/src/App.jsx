@@ -7,7 +7,9 @@ import { apiFetch } from "./utils/api.js";
 import "./App.css";
 
 function App() {
-    const [activePage, setActivePage] = useState("Overview");
+    const [activePage, setActivePage] = useState(() => {
+      return localStorage.getItem("flowpilot-active-page") || "Overview";
+    });
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [authMode, setAuthMode] = useState("login");
     const [checkingAuth, setCheckingAuth] = useState(true);
@@ -29,6 +31,10 @@ function App() {
 
         checkSession();
     }, []);
+
+    useEffect(() => {
+      localStorage.setItem("flowpilot-active-page", activePage);
+    }, [activePage]);
 
     if (checkingAuth) {
         return <div>Checking authentication...</div>;

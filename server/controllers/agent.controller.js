@@ -289,8 +289,8 @@ export const updateAgentController = async (req, res) => {
             "avatar",
             "primaryColor",
             "welcomeMessage",
-            "widgetPosition"
-            
+            "widgetPosition",
+            "status"
         ];
 
         const invalidFields = Object.keys(updateData).filter(
@@ -311,6 +311,16 @@ export const updateAgentController = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid Agent type"
+            });
+        }
+
+        if (
+            updateData.status !== undefined &&
+            !["Active", "Draft", "Paused"].includes(updateData.status)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Agent status"
             });
         }
 
@@ -468,7 +478,7 @@ export const updateAgentController = async (req, res) => {
             });
         }
 
-        const updatedAgent = await Agent.findByIdAndUpdate(
+        const updatedAgent = await Agent.findOneAndUpdate(
             {
                 _id: agentId,
                 companyId: req.user.companyId
@@ -522,7 +532,7 @@ export const deleteAgentController = async (req, res) => {
             });
         }
 
-        await Agent.findByIdAndDelete({
+        await Agent.findOneAndDelete({
             _id: agentId,
             companyId: req.user.companyId
         });

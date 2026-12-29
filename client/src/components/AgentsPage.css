@@ -200,6 +200,33 @@
     flex-shrink: 0;
   }
 
+  .agent-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #E5E0EF;
+    border-radius: 9px;
+    background: white;
+    color: var(--primary);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.agent-menu-btn:hover {
+    background: #F6F1FF;
+    border-color: var(--primary);
+}
+
+.agent-menu-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
   .agent-dropdown button {
     display: block;
     width: 100%;
