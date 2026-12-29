@@ -1,6 +1,7 @@
 import "./MainContent.css";
 import AgentsPage from "./AgentsPage.jsx";
 import KnowledgeBase from "./KnowledgeBase.jsx";
+import Conversations from "./Conversations.jsx";
 
 function MainContent({activePage}) {
 
@@ -62,7 +63,7 @@ function MainContent({activePage}) {
     </section>
     ),
     "AI Agents": <AgentsPage />,
-    Conversations: <h1>Conversation</h1>,
+    Conversations: <Conversations />,
     "Knowledge Base": <KnowledgeBase />,
     Integrations: <h1>Integration</h1>,
     Settings: <h1>Setting</h1>
