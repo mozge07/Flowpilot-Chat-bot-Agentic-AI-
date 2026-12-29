@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "./KnowledgeBase.css";
+import { apiFetch } from "../utils/api.js";
 
 function KnowledgeBase() {
     const [faqs, setFaqs] = useState([]);
@@ -22,7 +23,7 @@ function KnowledgeBase() {
     useEffect(() => {
         const fetchFaqs = async () => {
             try {
-                const response = await fetch("http://localhost:5000/api/faqs");
+                const response = await apiFetch("/api/faqs");
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -72,10 +73,10 @@ function KnowledgeBase() {
         }
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 editingFaqId 
-                    ? `http://localhost:5000/api/faqs/${editingFaqId}`
-                    :"http://localhost:5000/api/faqs",
+                    ? `/api/faqs/${editingFaqId}`
+                    : `/api/faqs`,
                 {
                     method: editingFaqId ? "PUT" : "POST",
                     headers: {
@@ -133,7 +134,7 @@ function KnowledgeBase() {
         if (!isConfirmed) return;
 
         try {
-            const response = await fetch(`http://localhost:5000/api/faqs/${faqId}`,
+            const response = await apiFetch(`/api/faqs/${faqId}`,
                 {
                     method: "DELETE"
                 }
