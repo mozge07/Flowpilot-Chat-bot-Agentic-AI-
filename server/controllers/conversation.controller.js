@@ -15,7 +15,7 @@ export const createConversationController = async (req, res) => {
       });
     }
 
-    const agent = await Agent.findById({
+    const agent = await Agent.findOne({
       _id: agentId,
       companyId: req.user.companyId,
     });
