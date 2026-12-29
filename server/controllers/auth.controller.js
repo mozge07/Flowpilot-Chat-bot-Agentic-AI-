@@ -82,10 +82,16 @@ export const registerController = async (req, res) => {
         { expiresIn: '7d' }
     )
 
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
     return res.status(201).json({
       success: true,
       message: "Company registered successfully!",
-      token,
       user: {
         id: newUser._id,
         name: newUser.name,
@@ -180,10 +186,16 @@ export const loginController = async (req, res) => {
       { expiresIn: '7d' }
     );
 
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      token,
       user: {
         id: user._id,
         name: user.name,
@@ -201,4 +213,17 @@ export const loginController = async (req, res) => {
       message: "Internal server error",
     });
   }
+};
+
+export const logoutController = (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: "Logged out successfully",
+    });
 };

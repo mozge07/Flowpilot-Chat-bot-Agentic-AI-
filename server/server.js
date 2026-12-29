@@ -1,8 +1,8 @@
-
 import dns from "node:dns";
 import "dotenv/config";
 
 import express from "express";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 
 import aiRouter from "./routes/ai.routes.js";
@@ -26,8 +26,15 @@ if (process.env.DNS_SERVERS) {
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  })
+);
+
 app.use(express.json());
+app.use(cookieParser());
 
 // Routes
 app.use("/api/ai", aiRouter);
