@@ -288,7 +288,11 @@ function AgentsPage() {
     };
 
     if (isCreating) {
-        return <CreateAgent />;
+        return (
+            <CreateAgent  
+                onCancel={() => setIsCreating(false)}
+            />
+        );
     }
 
     return (

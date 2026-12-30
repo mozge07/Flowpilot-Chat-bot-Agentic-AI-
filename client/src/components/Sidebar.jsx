@@ -27,7 +27,10 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
         <h2>FlowPilot</h2>
       </div>
 
-      <button className="new-chat">
+      <button 
+        className="new-chat"
+        onClick={() => setActivePage("AI Agents")}
+      >
         + Create AI Agent
       </button>
 

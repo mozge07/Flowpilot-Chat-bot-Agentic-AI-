@@ -84,7 +84,10 @@ function App() {
                 }}
             />
 
-            <MainContent activePage={activePage} />
+            <MainContent 
+                activePage={activePage} 
+                setActivePage={setActivePage}
+            />
         </div>
     );
 }

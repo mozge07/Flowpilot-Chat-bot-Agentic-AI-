@@ -5,7 +5,7 @@ import AgentsPage from "./AgentsPage.jsx";
 import KnowledgeBase from "./KnowledgeBase.jsx";
 import Conversations from "./Conversations.jsx";
 
-function MainContent({ activePage }) {
+function MainContent({ activePage, setActivePage  }) {
     const [agents, setAgents] = useState([]);
     const [conversationCount, setConversationCount] = useState(null);
     const [faqCount, setFaqCount] = useState(null);
@@ -95,7 +95,10 @@ function MainContent({ activePage }) {
                         <p>Here's what's happening with your AI support.</p>
                     </div>
 
-                    <button className="create-agent-btn">
+                    <button 
+                        className="create-agent-btn"
+                        onClick={() => setActivePage("AI Agents")}
+                    >
                         + Create AI Agent
                     </button>
                 </header>

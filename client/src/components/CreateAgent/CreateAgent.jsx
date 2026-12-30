@@ -2,7 +2,7 @@ import "./CreateAgent.css";
 import React, { useState, useEffect } from "react";
 import { apiFetch } from "../../utils/api.js";
 
-function CreateAgent() {
+function CreateAgent({ onCancel }) {
     const [faqs, setFaqs] = useState([]);
     const [faqLoading, setFaqLoading] = useState(true);
     const [currentStep, setCurrentStep] = useState(1);
@@ -134,8 +134,19 @@ function CreateAgent() {
         <section className="create-agent-page">
 
             <header className="create-agent-header">
-                <h1>Create AI Agent</h1>
-                <p>Set up your AI assistant in a few simple steps.</p>
+                <div>
+                    <h1>Create AI Agent</h1>
+                    <p>Set up your AI assistant in a few simple steps.</p>
+                </div>
+
+                <button
+                    type="button"
+                    className="cancel-create-agent-btn"
+                    onClick={onCancel}
+                    disabled={isSubmitting}
+                >
+                    Cancel
+                </button>
             </header>
 
             <div className="wizard-content">
