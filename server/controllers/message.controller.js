@@ -90,7 +90,7 @@ export const getConversationMessagesController = async (req, res) => {
     }
 
     const messages = await Message.find({ conversationId })
-      .sort({ createdAt: 1 })
+      .sort({ createdAt: 1, _id: 1 })
       .lean();
 
     res.status(200).json({
