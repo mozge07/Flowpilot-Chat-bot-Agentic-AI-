@@ -2,7 +2,7 @@ import "./CreateAgent.css";
 import React, { useState, useEffect } from "react";
 import { apiFetch } from "../../utils/api.js";
 
-function CreateAgent({ onCancel }) {
+function CreateAgent({ onCancel, onCreated  }) {
     const [faqs, setFaqs] = useState([]);
     const [faqLoading, setFaqLoading] = useState(true);
     const [currentStep, setCurrentStep] = useState(1);
@@ -73,6 +73,7 @@ function CreateAgent({ onCancel }) {
             }
 
             alert("Agent Created Successfully!");
+            onCreated?.();
 
         } catch (error) {
             console.error("Create Agent Error:", error);

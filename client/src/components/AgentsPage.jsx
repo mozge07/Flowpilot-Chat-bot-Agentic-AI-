@@ -291,6 +291,10 @@ function AgentsPage() {
         return (
             <CreateAgent  
                 onCancel={() => setIsCreating(false)}
+                onCreated={() => {
+                    setIsCreating(false);
+                    fetchAgents();
+                }}
             />
         );
     }
