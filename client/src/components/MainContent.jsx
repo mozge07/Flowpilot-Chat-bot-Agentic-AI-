@@ -14,6 +14,10 @@ function MainContent({ activePage, setActivePage  }) {
     useEffect(() => {
         let isMounted = true;
 
+        if (activePage !== "Overview") {
+            return;
+        }
+
         const fetchDashboardData = async () => {
             const requests = [
                 {
@@ -61,7 +65,7 @@ function MainContent({ activePage, setActivePage  }) {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [activePage]);
 
     const activeAgents = agents.filter(
         (agent) => agent.status === "Active"
