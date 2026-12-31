@@ -11,6 +11,7 @@ function Conversations() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [sending, setSending] = useState(false);
+    const [showThinking, setShowThinking] = useState(false);
     const [messageInput, setMessageInput] = useState("");
 
     const [error, setError] = useState("");
@@ -77,26 +78,6 @@ function Conversations() {
                 conversation._id === selectedConversationId
         ) || conversations[0] || null;
 
-    const fetchMessages = useCallback(async (conversationId) => {
-        const response = await apiFetch(
-            `/api/messages/${conversationId}`
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.message || "Failed to fetch messages"
-            );
-        }
-
-        setMessagesResult({
-            conversationId,
-            messages: data.messages || [],
-            error: "",
-        });
-    }, []);
-
     useEffect(() => {
         if (!selectedConversation?._id) return;
 
@@ -147,9 +128,9 @@ function Conversations() {
 
         container.scrollTo({
             top: container.scrollHeight,
-            behavior: "auto",
+            behavior: "smooth",
         });
-    }, [messagesResult?.messages, sending, selectedConversationId]);    
+    }, [messagesResult?.messages, sending, showThinking, selectedConversationId]);   
 
     const getAgentName = (agentId) => {
         const agent = agents.find(
@@ -194,6 +175,11 @@ function Conversations() {
         if (!message || !selectedConversation || sending) return;
 
         setSending(true);
+        setShowThinking(false);
+
+        const thinkingTimer = setTimeout(() => {
+            setShowThinking(true);
+        }, 350);
         setChatError("");
         setMessageInput("");
 
@@ -235,13 +221,29 @@ function Conversations() {
                 );
             }
 
-            await fetchMessages(conversationId);
+            setMessagesResult((previous) => ({
+                conversationId,
+                messages: [
+                    ...(previous?.conversationId === conversationId
+                        ? previous.messages
+                        : []),
+                    {
+                        _id: `temp-assistant-${Date.now()}`,
+                        role: "assistant",
+                        content: data.reply,
+                        createdAt: new Date().toISOString(),
+                    },
+                ],
+                error: "",
+            }));
         } catch (error) {
             setChatError(error.message);
             setMessageInput(message);
         } finally {
             setSending(false);
             fetchConversations();
+            clearTimeout(thinkingTimer);
+            setShowThinking(false);
         }
     };
 
@@ -423,7 +425,7 @@ function Conversations() {
                                     ))
                                 )}
 
-                                {sending && (
+                                {showThinking && (
                                     <div className="conversation-message assistant">
                                         <span className="message-role">
                                             AI Assistant
