@@ -1,6 +1,7 @@
 import Agent from "../models/agent.model.js";
 import FAQ from "../models/faq.model.js";
 import Document from "../models/document.model.js";
+import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 
 // Create a New AI Agent
@@ -166,6 +167,7 @@ export const createAgentController = async (req, res) => {
             primaryColor,
             welcomeMessage,
             widgetPosition,
+            widgetKey: `fp_${randomBytes(24).toString("hex")}`,
             companyId: req.user.companyId
         });
 
@@ -192,6 +194,13 @@ export const getAllAgentController = async (req, res) => {
         const agents = await Agent.find({
             companyId: req.user.companyId   
         });
+
+        for (const agent of agents) {
+            if (!agent.widgetKey) {
+                agent.widgetKey = `fp_${randomBytes(24).toString("hex")}`;
+                await agent.save();
+            }
+        }
 
         return res.status(200).json({
             success: true,

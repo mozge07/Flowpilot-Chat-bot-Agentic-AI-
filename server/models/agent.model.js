@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { string } from "zod/v3";
 
 const agentSchema = new mongoose.Schema(
     {
@@ -74,6 +75,12 @@ const agentSchema = new mongoose.Schema(
             ref: "Company",
             required: true,
             index: true
+        },
+        widgetKey: {
+            type: String,
+            unique: true,
+            sparse: true,
+            default: undefined
         },
     },
      { timestamps: true}
