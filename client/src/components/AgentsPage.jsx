@@ -36,7 +36,11 @@ function AgentsPage() {
             if (error.name === "AbortError") return;
 
             console.error("Fetch Agents Error:", error);
-            setError(error.message || "Something went wrong.");
+            setError(
+                error.message === "Failed to fetch"
+                    ? "Unable to connect to the server. Please check your connection and try again."
+                    : error.message || "Something went wrong."
+            );
         } finally {
             if (!signal?.aborted) {
                 setIsLoading(false);

@@ -13,6 +13,7 @@ function App() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [authMode, setAuthMode] = useState("login");
     const [checkingAuth, setCheckingAuth] = useState(true);
+    const [backendUnavailable, setBackendUnavailable] = useState(false);
 
     useEffect(() => {
         const checkSession = async () => {
@@ -21,9 +22,14 @@ function App() {
 
                 if (response.ok) {
                     setIsAuthenticated(true);
+                } else if (response.status === 401) {
+                    setIsAuthenticated(false);
+                } else {
+                    console.error("Session check failed:", response.status);
                 }
             } catch (error) {
-                console.error("Session check failed:", error);
+                console.error("Backend unavailable:", error);
+                setBackendUnavailable(true);
             } finally {
                 setCheckingAuth(false);
             }
@@ -40,7 +46,7 @@ function App() {
         return <div>Checking authentication...</div>;
     }
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated && !backendUnavailable) {
         const authSwitch = (
             <p className="auth-switch">
                 {authMode === "login"

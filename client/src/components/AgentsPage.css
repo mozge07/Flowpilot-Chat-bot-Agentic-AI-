@@ -414,3 +414,21 @@
     border-color: #6335C5;
     box-shadow: 0 3px 10px rgba(117, 70, 219, 0.2);
   }
+
+  .agents-list .no-agents-message button {
+    margin-top: 10px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.agents-list .no-agents-message button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}

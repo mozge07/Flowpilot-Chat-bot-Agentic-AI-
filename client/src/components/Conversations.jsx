@@ -54,7 +54,11 @@ function Conversations() {
             );
 
         } catch (error) {
-            setError(error.message);
+            setError(
+                error.message === "Failed to fetch"
+                    ? "Unable to connect to the server. Please check your connection and try again."
+                    : error.message || "Something went wrong."
+            );
         } finally {
             setLoading(false);
             setRefreshing(false);

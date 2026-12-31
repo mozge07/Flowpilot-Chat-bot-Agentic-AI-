@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "./KnowledgeBase.css";
 import { apiFetch } from "../utils/api.js";
 
 function KnowledgeBase() {
     const [faqs, setFaqs] = useState([]);
-    const [documents, setDocuments] = useState([]);
     const [activeTab, setActiveTab] = useState("faqs");
     const [showFaqForm, setShowFaqForm] = useState(false);
     const [editingFaqId, setEditingFaqId] = useState(null);
@@ -19,28 +18,40 @@ function KnowledgeBase() {
     });
 
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const fetchFaqs = useCallback(async () => {
+        try {
+            setError("");
+
+            const response = await apiFetch("/api/faqs");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch FAQs");
+            }
+
+            setFaqs(data.faqs || []);
+        } catch (error) {
+            console.error("Fetch FAQs Error:", error);
+
+            setError(
+                error.message === "Failed to fetch"
+                    ? "Unable to connect to the server. Please check your connection and try again."
+                    : error.message || "Something went wrong."
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        const fetchFaqs = async () => {
-            try {
-                const response = await apiFetch("/api/faqs");
-                const data = await response.json();
+        const timer = setTimeout(() => {
+            fetchFaqs();
+        }, 0);
 
-                if (!response.ok) {
-                    throw new Error(data.message || "Failed to Fetch FAQs");
-                }
-                
-                setFaqs(data.faqs);
-
-            } catch(error) {
-                console.error("Fetch FAQs Error:", error);
-            } finally {
-                setLoading(false)
-            }
-        };
-
-        fetchFaqs();
-    }, []);
+        return () => clearTimeout(timer);
+    }, [fetchFaqs]);
 
     useEffect(() => {
         if (!faqMessage.text) return;
@@ -286,6 +297,20 @@ function KnowledgeBase() {
             {activeTab === "faqs" && !showFaqForm && (
                 loading ? (
                     <p>Loading FAQs...</p>
+                ) : error ? (
+                    <>
+                        <p>{error}</p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setLoading(true);
+                                fetchFaqs();
+                            }}
+                            disabled={loading}
+                        >
+                            {loading ? "Retrying..." : "Try Again"}
+                        </button>
+                    </>
                 ) : faqs.length === 0 ? (
                     <p>No FAQs Found</p>
                 ) : (
