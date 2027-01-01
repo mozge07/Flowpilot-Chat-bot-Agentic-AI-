@@ -269,7 +269,8 @@ function Conversations() {
     }
 
     const messages =
-        messagesResult?.conversationId === selectedConversation?._id
+        selectedConversation?._id &&
+        messagesResult?.conversationId === selectedConversation._id
             ? messagesResult.messages
             : [];
 
@@ -278,7 +279,8 @@ function Conversations() {
         messagesResult?.conversationId !== selectedConversation._id;
 
     const messagesError =
-        messagesResult?.conversationId === selectedConversation?._id
+        selectedConversation?._id &&
+        messagesResult?.conversationId === selectedConversation._id
             ? messagesResult.error
             : "";
 
@@ -316,9 +318,14 @@ function Conversations() {
 
                     <div className="conversation-list">
                         {filteredConversations.length === 0 ? (
-                            <p className="conversation-empty">
-                                No conversations found.
-                            </p>
+                            <div className="conversation-empty-state">
+                                <div className="conversation-empty-icon">💬</div>
+                                <h3>No conversations yet</h3>
+                                <p>
+                                    Customer conversations will appear here
+                                    when someone chats with your AI agent.
+                                </p>
+                            </div>
                         ) : (
                             filteredConversations.map((conversation) => (
                                 <button
