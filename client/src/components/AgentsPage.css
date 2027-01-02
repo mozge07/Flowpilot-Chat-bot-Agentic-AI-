@@ -432,3 +432,50 @@
     background: var(--primary-hover);
     transform: translateY(-1px);
 }
+
+.edit-agent-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 10px;
+    background: #faf9fc;
+    border: 1px solid #e8e4ef;
+    border-radius: 10px;
+}
+
+.edit-agent-faq-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.edit-agent-faq-item:hover {
+    background: #f0ebfa;
+}
+
+.edit-agent-faq-item input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #7546DB;
+    cursor: pointer;
+}
+
+.edit-agent-faq-item span {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #393347;
+}

@@ -18,6 +18,9 @@ function AgentsPage() {
     const [selectedAgent, setSelectedAgent] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [busyAgentId, setBusyAgentId] = useState(null);
+    const [faqs, setFaqs] = useState([]);
+    const [faqLoading, setFaqLoading] = useState(false);
+    const [faqError, setFaqError] = useState("");
 
     // Fetch agents from the backend
     const fetchAgents = useCallback(async (signal) => {
@@ -111,10 +114,33 @@ function AgentsPage() {
     };
 
     // Open edit form
-    const handleEditAgent = (agent) => {
-        setSelectedAgent({ ...agent });
+    const handleEditAgent = async (agent) => {
+        setSelectedAgent({
+            ...agent,
+            selectedFaqs: agent.selectedFaqs || [],
+            selectedDocuments: agent.selectedDocuments || []
+        });
+
         setIsEditing(true);
         setOpenMenuId(null);
+        setFaqLoading(true);
+        setFaqError("");
+
+        try {
+            const response = await apiFetch("/api/faqs");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch FAQs");
+            }
+
+            setFaqs(data.faqs || []);
+        } catch (error) {
+            console.error("Fetch FAQs Error:", error);
+            setFaqError(error.message || "Failed to load FAQs.");
+        } finally {
+            setFaqLoading(false);
+        }
     };
 
     // Save edited agent
@@ -137,7 +163,15 @@ function AgentsPage() {
                     body: JSON.stringify({
                         name: selectedAgent.name.trim(),
                         description: selectedAgent.description.trim(),
-                        type: selectedAgent.type
+                        type: selectedAgent.type,
+                        agentRole: selectedAgent.agentRole,
+                        instructions: selectedAgent.instructions,
+                        selectedFaqs: selectedAgent.selectedFaqs,
+                        selectedDocuments: selectedAgent.selectedDocuments,
+                        avatar: selectedAgent.avatar,
+                        primaryColor: selectedAgent.primaryColor,
+                        welcomeMessage: selectedAgent.welcomeMessage,
+                        widgetPosition: selectedAgent.widgetPosition
                     })
                 }
             );
@@ -386,7 +420,6 @@ function AgentsPage() {
 
                         <div className="form-group">
                             <label>Agent Type</label>
-
                             <select
                                 value={selectedAgent.type}
                                 onChange={(e) =>
@@ -399,6 +432,137 @@ function AgentsPage() {
                                 <option value="support">Customer Support</option>
                                 <option value="sales">Sales</option>
                                 <option value="faq">FAQ</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Agent Role</label>
+                            <input
+                                type="text"
+                                value={selectedAgent.agentRole || ""}
+                                onChange={(e) =>
+                                    setSelectedAgent({
+                                        ...selectedAgent,
+                                        agentRole: e.target.value
+                                    })
+                                }
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>Agent Instructions</label>
+                            <textarea
+                                value={selectedAgent.instructions || ""}
+                                onChange={(e) =>
+                                    setSelectedAgent({
+                                        ...selectedAgent,
+                                        instructions: e.target.value
+                                    })
+                                }
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>Knowledge Base (FAQs)</label>
+
+                            {faqLoading ? (
+                                <p>Loading FAQs...</p>
+                            ) : faqError ? (
+                                <p className="error-message">{faqError}</p>
+                            ) : faqs.length === 0 ? (
+                                <p>No FAQs found. Add FAQs from the Knowledge Base page first.</p>
+                            ) : (
+                                <div className="edit-agent-faq-list">
+                                    {faqs.map((faq) => (
+                                        <label key={faq._id} className="edit-agent-faq-item">
+                                            <input
+                                                type="checkbox"
+                                                checked={
+                                                    selectedAgent.selectedFaqs?.includes(faq._id) || false
+                                                }
+                                                onChange={(e) => {
+                                                    setSelectedAgent((prev) => ({
+                                                        ...prev,
+                                                        selectedFaqs: e.target.checked
+                                                            ? [...(prev.selectedFaqs || []), faq._id]
+                                                            : (prev.selectedFaqs || []).filter(
+                                                                (id) => id !== faq._id
+                                                            )
+                                                    }));
+                                                }}
+                                            />
+
+                                            <span>{faq.question}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="form-group">
+                            <label>Agent Avatar</label>
+                            <select
+                                value={selectedAgent.avatar || "🤖"}
+                                onChange={(e) =>
+                                    setSelectedAgent((prev) => ({
+                                        ...prev,
+                                        avatar: e.target.value
+                                    }))
+                                }
+                            >
+                                <option value="🤖">🤖 Robot</option>
+                                <option value="💬">💬 Chat</option>
+                                <option value="🎧">🎧 Support</option>
+                                <option value="✨">✨ Sparkle</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Primary Color</label>
+                            <select
+                                value={selectedAgent.primaryColor || "#7546DB"}
+                                onChange={(e) =>
+                                    setSelectedAgent((prev) => ({
+                                        ...prev,
+                                        primaryColor: e.target.value
+                                    }))
+                                }
+                            >
+                                <option value="#7546DB">Violet</option>
+                                <option value="#16A34A">Green</option>
+                                <option value="#2563EB">Blue</option>
+                                <option value="#DB2777">Pink</option>
+                                <option value="#EA580C">Orange</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Welcome Message</label>
+                            <textarea
+                                value={selectedAgent.welcomeMessage || ""}
+                                onChange={(e) =>
+                                    setSelectedAgent((prev) => ({
+                                        ...prev,
+                                        welcomeMessage: e.target.value
+                                    }))
+                                }
+                                placeholder="Enter the welcome message..."
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>Widget Position</label>
+                            <select
+                                value={selectedAgent.widgetPosition || "bottom-right"}
+                                onChange={(e) =>
+                                    setSelectedAgent((prev) => ({
+                                        ...prev,
+                                        widgetPosition: e.target.value
+                                    }))
+                                }
+                            >
+                                <option value="bottom-right">Bottom Right</option>
+                                <option value="bottom-left">Bottom Left</option>
                             </select>
                         </div>
 
