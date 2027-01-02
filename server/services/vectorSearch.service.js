@@ -1,16 +1,21 @@
 import mongoose from "mongoose";
 import FAQ from "../models/faq.model.js";
 
-export async function searchSimilarFaqs(queryEmbedding, companyId) {
+export async function searchSimilarFaqs(queryEmbedding, companyId, selectedFaqs) {
   const results = await FAQ.aggregate([
     {
       $vectorSearch: {
-        index: "faq_vector_index",
+        index: "vector_index",
         path: "embedding",
         queryVector: queryEmbedding,
         numCandidates: 100,
         limit: 3,
-        filter: { companyId: new mongoose.Types.ObjectId(companyId) },
+        filter: { 
+          companyId: new mongoose.Types.ObjectId(companyId),
+          _id: {
+            $in: selectedFaqs.map(id => new mongoose.Types.ObjectId(id)),
+          },
+         },
       },
     },
     {

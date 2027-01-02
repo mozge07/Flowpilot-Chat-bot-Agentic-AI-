@@ -33,6 +33,7 @@ const model = new ChatGoogleGenerativeAI({
 
 const contextSchema = z.object({
   companyId: z.string(),
+  selectedFaqs: z.array(z.string()),
 });
 
 export const supportAgent = createAgent({

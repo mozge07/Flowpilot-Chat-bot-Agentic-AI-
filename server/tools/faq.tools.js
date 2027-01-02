@@ -9,9 +9,18 @@ export const searchFaq = tool(
   async ({ query }, runtime) => {
     try {
       const companyId = runtime.context?.companyId;
+      const selectedFaqs = runtime.context?.selectedFaqs;
 
       if (!mongoose.isValidObjectId(companyId)) {
         throw new Error("Valid company context is required.");
+      }
+
+      if (
+        !Array.isArray(selectedFaqs) ||
+        selectedFaqs.length === 0 ||
+        !selectedFaqs.every(id => mongoose.isValidObjectId(id))
+      ) {
+        throw new Error("Valid selected FAQs are required.");
       }
 
       console.log("FAQ Search Query:", query);
@@ -36,7 +45,8 @@ export const searchFaq = tool(
 
       const results = await searchSimilarFaqs(
         queryEmbedding,
-        companyId
+        companyId,
+        selectedFaqs
       );
 
       console.log(

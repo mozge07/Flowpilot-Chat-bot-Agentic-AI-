@@ -1,5 +1,5 @@
-
 import mongoose from "mongoose";
+import Agent from "../models/agent.model.js";
 import { supportAgent } from "../services/ai.agent.js";
 import Conversation from "../models/conversation.model.js";
 import Message from "../models/message.model.js";
@@ -34,6 +34,32 @@ export const chatController = async (req, res) => {
       });
     }
 
+    const agent = await Agent.findOne({
+      _id: conversation.agentId,
+      companyId: req.user.companyId,
+    });
+
+    if (!agent) {
+      return res.status(404).json({
+        success: false,
+        message: "Agent not found.",
+      });
+    }
+
+    if (agent.status !== "Active") {
+      return res.status(403).json({
+        success: false,
+        message: "This AI agent is not active.",
+      });
+    }
+
+    if (!agent.selectedFaqs || agent.selectedFaqs.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "This agent has no selected FAQs.",
+      });
+    }
+
     const previousMessages = await Message.find({
       conversationId: conversation._id,
     })
@@ -61,6 +87,7 @@ export const chatController = async (req, res) => {
       {
         context: {
           companyId: req.user.companyId.toString(),
+          selectedFaqs: agent.selectedFaqs,
         },
       }
     );
